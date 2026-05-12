@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Register - Bus Ticket Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow-x: hidden; padding: 40px 0;
+        }
+        body::before {
+            content: ''; position: absolute; width: 450px; height: 450px;
+            background: rgba(255,255,255,0.08); border-radius: 50%; top: -120px; left: -100px;
+        }
+        body::after {
+            content: ''; position: absolute; width: 350px; height: 350px;
+            background: rgba(255,255,255,0.08); border-radius: 50%; bottom: -120px; right: -80px;
+        }
+        .register-card {
+            background: white; border-radius: 30px; padding: 45px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15); position: relative;
+            z-index: 10; animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .brand { text-align: center; margin-bottom: 30px; }
+        .brand-icon {
+            width: 85px; height: 85px; background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 22px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 2rem; margin: 0 auto 18px; box-shadow: 0 10px 25px rgba(37,99,235,0.3);
+        }
+        .brand h2 { font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+        .brand p { color: #64748b; font-size: 0.95rem; }
+        .form-label { font-weight: 500; color: #334155; }
+        .input-group {
+            border: 1px solid #dbeafe; border-radius: 14px; overflow: hidden; transition: 0.3s;
+            margin-bottom: 0;
+        }
+        .input-group:focus-within { border-color: #2563eb; box-shadow: 0 0 0 0.2rem rgba(37,99,235,.15); }
+        .input-group-text { background: white; border: none; color: #64748b; }
+        .form-control { border: none; padding: 14px; }
+        .form-control:focus { box-shadow: none; }
+        .form-control.is-invalid { border-color: #dc3545 !important; }
+        .input-group.is-invalid { border-color: #dc3545 !important; }
+        .register-btn {
+            background: linear-gradient(135deg, #2563eb, #7c3aed); border: none;
+            border-radius: 14px; padding: 14px; font-weight: 600; transition: 0.3s;
+        }
+        .register-btn:hover { transform: translateY(-2px); opacity: 0.95; }
+        .bottom-text { margin-top: 25px; text-align: center; color: #64748b; }
+        .bottom-text a { text-decoration: none; font-weight: 600; color: #2563eb; }
+        .back-home {
+            position: absolute; top: 25px; left: 25px; color: white;
+            text-decoration: none; font-weight: 500; z-index: 20; transition: 0.3s;
+        }
+        .back-home:hover { transform: translateX(-3px); color: white; }
+        .alert { border-radius: 14px; }
+    </style>
+</head>
+
+<body>
+
+<a href="/" class="back-home"><i class="bi bi-arrow-left"></i> Back to Home</a>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-7">
+            <div class="register-card">
+
+                <div class="brand">
+                    <div class="brand-icon"><i class="bi bi-bus-front-fill"></i></div>
+                    <h2>Create Account</h2>
+                    <p>Join Bus Ticket Pro and start booking trips easily.</p>
+                </div>
+
+                <!-- Server-side messages -->
+                <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center mb-3">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${errorMessage}"></span>
+                </div>
+                <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center mb-3">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span th:text="${successMessage}"></span>
+                </div>
+
+                <!-- Standard HTML Form POST -->
+                <form th:action="@{/register}" method="post" th:object="${form}">
+
+                    <!-- CSRF Token -->
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <div class="input-group" th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" th:field="*{username}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid' : ''"
+                                   placeholder="Enter username">
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <div class="input-group" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" th:field="*{password}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
+                                   placeholder="Enter password">
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <div class="input-group" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''">
+                            <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
+                            <input type="text" th:field="*{fullName}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''"
+                                   placeholder="Enter full name">
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-group" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input type="text" th:field="*{phone}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''"
+                                   placeholder="Enter phone number">
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" th:field="*{email}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                   placeholder="Enter email">
+                        </div>
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 register-btn">
+                        <i class="bi bi-person-plus"></i> Create Account
+                    </button>
+                </form>
+
+                <div class="bottom-text">
+                    Already have an account? <a href="/login">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

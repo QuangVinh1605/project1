@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #343a40;
+            color: white;
+            padding-top: 20px;
+            flex-shrink: 0;
+        }
+        .sidebar a {
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            display: block;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+        }
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        .dashboard-section {
+            display: none;
+        }
+        .dashboard-section.active {
+            display: block;
+        }
+        .dashboard-title {
+            color: #343a40;
+            margin-bottom: 20px;
+        }
+        .dashboard-subtitle {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        .card {
+            margin-bottom: 20px;
+        }
+        .sidebar.show {
+            /* This class might be used for responsive design, e.g., to show/hide sidebar on smaller screens */
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h4 class="text-center mb-4">Admin Panel</h4>
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" onclick="showSection('users')">
+                    <i class="bi bi-people-fill"></i> Users
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('locations')">
+                    <i class="bi bi-geo-alt-fill"></i> Locations
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('routes')">
+                    <i class="bi bi-signpost-split-fill"></i> Routes
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('buses')">
+                    <i class="bi bi-bus-front-fill"></i> Buses
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('trips')">
+                    <i class="bi bi-calendar-event-fill"></i> Trips
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" onclick="showSection('statistics')">
+                    <i class="bi bi-graph-up"></i> Statistics
+                </a>
+            </li>
+        </ul>
+        <div class="mt-auto p-3">
+            <a href="/logout" class="btn btn-danger w-100">Logout</a>
+        </div>
+    </div>
+
+    <div class="content">
+        <h1 class="mb-4">Admin Dashboard</h1>
+
+        <!-- Users Section -->
+        <div id="users" class="dashboard-section active">
+            <h2>Manage Users</h2>
+            <!-- User management content -->
+            <div class="card">
+                <div class="card-header">
+                    User List
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th style="width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="user : ${users}">
+                                <td th:text="${user.id}">1</td>
+                                <td th:text="${user.username}">john.doe</td>
+                                <td>
+                                    <span th:class="${user.role == T(org.example.project.enums.Role).ADMIN ? 'bg-danger' : (user.role == T(org.example.project.enums.Role).STAFF ? 'bg-warning text-dark' : 'bg-primary')}"
+                                          th:text="${user.role}" class="badge text-white">USER</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/admin/users/{id}/update-role(id=${user.id})}" class="btn btn-sm btn-warning">Edit Role</a>
+                                    <a th:href="@{/admin/users/{id}/delete(id=${user.id})}"
+                                       class="btn btn-sm btn-danger"
+                                       th:onclick="|return confirm('Delete user ' + [[${user.id}]] + '?')|">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    Add New User
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/users/add}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="role" class="form-label">Role</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="USER">USER</option>
+                                <option value="STAFF">STAFF</option>
+                                <option value="ADMIN">ADMIN</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add User</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Locations Section -->
+        <div id="locations" class="dashboard-section">
+            <h2>Manage Locations</h2>
+            <!-- Location management content -->
+            <div class="card">
+                <div class="card-header">
+                    Location List
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th style="width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="location : ${locations}">
+                                <td th:text="${location.id}">1</td>
+                                <td th:text="${location.name}">New York</td>
+                                <td>
+                                    <a th:href="@{/admin/locations/edit/{id}(id=${location.id})}" class="btn btn-sm btn-warning">Edit</a>
+                                    <a th:href="@{/admin/locations/delete/{id}(id=${location.id})}"
+                                       class="btn btn-sm btn-danger"
+                                       th:onclick="|return confirm('Delete location ' + [[${location.id}]] + '?')|">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    Add New Location
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/locations/save}" method="post">
+                        <div class="mb-3">
+                            <label for="locationName" class="form-label">Location Name</label>
+                            <input type="text" class="form-control" id="locationName" name="name" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Location</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Routes Section -->
+        <div id="routes" class="dashboard-section">
+            <h2>Manage Routes</h2>
+            <!-- Route management content -->
+            <div class="card">
+                <div class="card-header">
+                    Route List
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Departure</th>
+                                <th>Arrival</th>
+                                <th style="width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="route : ${routes}">
+                                <td th:text="${route.id}">1</td>
+                                <td th:text="${route.departureLocation.name}">New York</td>
+                                <td th:text="${route.arrivalLocation.name}">Boston</td>
+                                <td th:text="${route.distance}">350</td>
+                                <td>
+                                    <a th:href="@{/admin/routes/edit/{id}(id=${route.id})}" class="btn btn-sm btn-warning">Edit</a>
+                                    <a th:href="@{/admin/routes/delete/{id}(id=${route.id})}"
+                                       class="btn btn-sm btn-danger"
+                                       th:onclick="|return confirm('Delete route ' + [[${route.id}]] + '?')|">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    Add New Route
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/routes/save}" method="post">
+                        <div class="mb-3">
+                            <label for="departureLocation" class="form-label">Departure Location</label>
+                            <select name="departureLocationId" id="departureLocation" class="form-select" required>
+                                <option th:each="location : ${locations}" th:value="${location.id}" th:text="${location.name}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="arrivalLocation" class="form-label">Arrival Location</label>
+                            <select name="arrivalLocationId" id="arrivalLocation" class="form-select" required>
+                                <option th:each="location : ${locations}" th:value="${location.id}" th:text="${location.name}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="distance" class="form-label">Distance (km)</label>
+                            <input type="number" class="form-control" id="distance" name="distance" required min="1">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Route</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Buses Section -->
+        <div id="buses" class="dashboard-section">
+            <h2>Manage Buses</h2>
+            <!-- Bus management content -->
+            <div class="card">
+                <div class="card-header">
+                    Bus List
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Bus Number</th>
+                                <th>Capacity</th>
+                                <th>Model</th>
+                                <th style="width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="bus : ${buses}">
+                                <td th:text="${bus.id}">1</td>
+                                <td th:text="${bus.busNumber}">ABC-123</td>
+                                <td th:text="${bus.capacity}">40</td>
+                                <td th:text="${bus.model}">Volvo 9700</td>
+                                <td>
+                                    <a th:href="@{/admin/buses/edit/{id}(id=${bus.id})}" class="btn btn-sm btn-warning">Edit</a>
+                                    <a th:href="@{/admin/buses/delete/{id}(id=${bus.id})}"
+                                       class="btn btn-sm btn-danger"
+                                       th:onclick="|return confirm('Delete bus ' + [[${bus.id}]] + '?')|">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    Add New Bus
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/buses/save}" method="post">
+                        <div class="mb-3">
+                            <label for="busNumber" class="form-label">Bus Number</label>
+                            <input type="text" class="form-control" id="busNumber" name="busNumber" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="capacity" class="form-label">Capacity</label>
+                            <input type="number" class="form-control" id="capacity" name="capacity" required min="1">
+                        </div>
+                        <div class="mb-3">
+                            <label for="model" class="form-label">Model</label>
+                            <input type="text" class="form-control" id="model" name="model" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Bus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trips Section -->
+        <div id="trips" class="dashboard-section">
+            <h2>Manage Trips</h2>
+            <!-- Trip management content -->
+            <div class="card">
+                <div class="card-header">
+                    Trip List
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Route</th>
+                                <th>Bus</th>
+                                <th>Departure Time</th>
+                                <th>Total Seats</th>
+                                <th style="width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="trip : ${trips}">
+                                <td th:text="${trip.id}">1</td>
+                                <td th:text="${trip.departureLocation + ' to ' + trip.arrivalLocation}">Route A</td>
+                                <td th:text="${trip.busLicensePlate}">Bus 101</td>
+                                <td th:text="${#temporals.format(trip.departureTime, 'yyyy-MM-dd HH:mm')}">2023-10-26 10:00</td>
+                                <td th:text="${trip.totalSeats}">30</td>
+                                <td>
+                                    <a th:href="@{/admin/trips/{id}/delete(id=${trip.id})}"
+                                       class="btn btn-sm btn-danger"
+                                       th:onclick="|return confirm('Delete trip ' + [[${trip.id}]] + '?')|">Delete</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    Add New Trip
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/trips/create}" method="post">
+                        <div class="mb-3">
+                            <label for="route" class="form-label">Route</label>
+                            <select name="routeId" id="route" class="form-select" required>
+                                <option th:each="route : ${routes}" th:value="${route.id}" th:text="${route.departureLocation + ' to ' + route.arrivalLocation}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="bus" class="form-label">Bus</label>
+                            <select name="busId" id="bus" class="form-select" required>
+                                <option th:each="bus : ${buses}" th:value="${bus.id}" th:text="${bus.licensePlate + ' (' + bus.driverName + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="departureTime" class="form-label">Departure Time</label>
+                            <input type="datetime-local" class="form-control" id="departureTime" name="departureTime" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="ticketPrice" class="form-label">Ticket Price</label>
+                            <input type="number" class="form-control" id="ticketPrice" name="ticketPrice" required min="0.01" step="0.01">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Trip</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div id="statistics" class="dashboard-section">
+            <h2>Statistics</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-white bg-primary mb-3">
+                        <div class="card-header">Total Users</div>
+                        <div class="card-body">
+                            <h3 class="card-title" th:text="${totalUsers}">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-success mb-3">
+                        <div class="card-header">Total Trips</div>
+                        <div class="card-body">
+                            <h3 class="card-title" th:text="${totalTrips}">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-info mb-3">
+                        <div class="card-header">Total Bookings</div>
+                        <div class="card-body">
+                            <h3 class="card-title" th:text="${totalBookings}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Bookings by Month
+                        </div>
+                        <div class="card-body">
+                            <canvas id="bookingsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Top 5 Routes by Bookings
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between align-items-center"
+                                    th:each="routeStat : ${topRoutes}"
+                                    th:text="${routeStat.route.departureLocation.name + ' to ' + routeStat.route.arrivalLocation.name}">
+                                    Route Name
+                                    <span class="badge bg-primary rounded-pill" th:text="${routeStat.bookingCount}">14</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            Top 5 Trips by Bookings
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between align-items-center"
+                                    th:each="tripStat : ${topTrips}">
+                                    <span th:text="${tripStat.trip.route.departureLocation.name + ' to ' + tripStat.trip.route.arrivalLocation.name + ' (' + #temporals.format(tripStat.trip.departureTime, 'yyyy-MM-dd HH:mm') + ')'}">Trip Details</span>
+                                    <span class="badge bg-primary rounded-pill" th:text="${tripStat.bookingCount}">10</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show the selected section
+            document.getElementById(sectionId).classList.add('active');
+
+            // Update active link in sidebar
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelector(`.sidebar a[onclick="showSection('${sectionId}')"]`).classList.add('active');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show the 'users' section by default on page load
+            showSection('users');
+
+            // Chart.js for bookings by month
+            const bookingsCtx = document.getElementById('bookingsChart');
+            if (bookingsCtx) {
+                new Chart(bookingsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Number of Bookings',
+                            data: [12, 19, 3, 5, 2, 3, 10, 15, 8, 11, 7, 14], // Replace with actual data from backend
+                            backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

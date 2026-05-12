@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Vé đã bị hủy</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #fef2f2; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h2 { color: #dc2626; }
+        .info { background: #fef9e3; padding: 15px; border-radius: 12px; margin: 15px 0; }
+        .footer { margin-top: 20px; font-size: 12px; color: #6c757d; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>⚠️ Vé của bạn đã bị hủy</h2>
+    <p>Xin chào <strong th:text="${passengerName}"></strong>,</p>
+    <p>Vé có mã <strong th:text="${ticketCode}"></strong> cho chuyến đi <strong th:text="${departure} + ' → ' + ${arrival}"></strong> (khởi hành lúc <span th:text="${departureTime}"></span>, ghế <span th:text="${seatNumber}"></span>) đã bị hủy do một trong các lý do sau:</p>
+    <ul>
+        <li>Quá thời gian thanh toán quy định (30 phút)</li>
+        <li>Bạn đã yêu cầu hủy vé thành công</li>
+    </ul>
+    <p>Nếu bạn đã thanh toán nhưng vẫn nhận được email này, vui lòng liên hệ ngay với bộ phận hỗ trợ qua hotline: <strong>1900 xxxx</strong>.</p>
+    <div class="footer">
+        <p>Trân trọng,<br>Bus Ticket Pro - Đặt vé xe khách trực tuyến</p>
+    </div>
+</div>
+</body>
+</html>

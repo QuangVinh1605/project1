@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Bus Ticket Pro</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        *{
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body{
+            background: #f4f7fb;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar{
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            padding: 14px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .navbar-brand{
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .nav-link{
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin-left: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-link:hover{
+            color: #ffffff !important;
+            transform: translateY(-1px);
+        }
+
+        /* Hero Section */
+        .hero{
+            padding: 90px 0;
+            position: relative;
+        }
+
+        .hero-box{
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 30px;
+            padding: 70px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(37,99,235,0.2);
+        }
+
+        .hero-box::before{
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            top: -120px;
+            right: -100px;
+        }
+
+        .hero-box::after{
+            content: '';
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -80px;
+        }
+
+        .hero-title{
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero-text{
+            font-size: 1.1rem;
+            margin-top: 20px;
+            color: rgba(255,255,255,0.9);
+            max-width: 650px;
+        }
+
+        .hero-btn{
+            margin-top: 30px;
+            padding: 14px 30px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .hero-btn:hover{
+            transform: translateY(-3px);
+        }
+
+        .hero-image{
+            width: 100%;
+            max-width: 450px;
+            animation: floatBus 3s ease-in-out infinite;
+        }
+
+        @keyframes floatBus{
+            0%{
+                transform: translateY(0);
+            }
+            50%{
+                transform: translateY(-10px);
+            }
+            100%{
+                transform: translateY(0);
+            }
+        }
+
+        /* Features */
+        .section-title{
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 15px;
+        }
+
+        .section-subtitle{
+            color: #64748b;
+            margin-bottom: 50px;
+        }
+
+        .feature-card{
+            border: none;
+            border-radius: 24px;
+            padding: 35px 25px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            height: 100%;
+        }
+
+        .feature-card:hover{
+            transform: translateY(-8px);
+        }
+
+        .feature-icon{
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .icon-blue{
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .icon-green{
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .icon-purple{
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .feature-title{
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #0f172a;
+        }
+
+        .feature-text{
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        /* CTA */
+        .cta-section{
+            margin-top: 90px;
+            margin-bottom: 80px;
+        }
+
+        .cta-box{
+            background: white;
+            border-radius: 28px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .cta-title{
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .cta-text{
+            color: #64748b;
+            margin: 20px auto;
+            max-width: 650px;
+        }
+
+        .btn-main{
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border: none;
+            color: white;
+            padding: 14px 32px;
+            border-radius: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-main:hover{
+            transform: translateY(-3px);
+            color: white;
+        }
+
+        /* Footer */
+        footer{
+            background: #0f172a;
+            color: rgba(255,255,255,0.8);
+            padding: 25px 0;
+            text-align: center;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+
+        <a class="navbar-brand" th:href="${isAuthenticated} ? '/dashboard' : '/'">
+            <i class="bi bi-bus-front-fill"></i>
+            RIKKEI VIVU
+        </a>
+
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarContent">
+
+            <div class="navbar-nav ms-auto">
+
+                <a class="nav-link" href="/trips/search">
+                    <i class="bi bi-search"></i>
+                    Search Trips
+                </a>
+
+                <a class="nav-link" href="/tickets/lookup">
+                    <i class="bi bi-ticket-perforated"></i>
+                    Ticket Lookup
+                </a>
+
+                <a class="nav-link" href="/login">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Login
+                </a>
+
+                <a class="nav-link" href="/register">
+                    <i class="bi bi-person-plus"></i>
+                    Register
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+
+        <div class="hero-box">
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-7">
+
+                    <h1 class="hero-title">
+                        Book Bus Tickets <br>
+                        Faster & Easier
+                    </h1>
+
+                    <p class="hero-text">
+                        Search routes, choose seats, and book inter-province
+                        bus tickets in just a few clicks with Bus Ticket Pro.
+                    </p>
+
+                    <a href="/trips/search"
+                       class="btn btn-light hero-btn">
+                        <i class="bi bi-search"></i>
+                        Search Trips
+                    </a>
+
+                </div>
+
+                <div class="col-lg-5 text-center mt-5 mt-lg-0">
+
+                    <img src="https://cdn-icons-png.flaticon.com/512/744/744465.png"
+                         class="hero-image"
+                         alt="Bus">
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- Features -->
+<section class="pb-5">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <h2 class="section-title">
+                Why Choose Bus Ticket Pro?
+            </h2>
+
+            <p class="section-subtitle">
+                Smart and convenient online bus ticket booking platform.
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Feature 1 -->
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-blue">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+
+                    <h4 class="feature-title">
+                        Fast Booking
+                    </h4>
+
+                    <p class="feature-text">
+                        Book tickets quickly with a simple and user-friendly
+                        interface optimized for all devices.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-green">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+
+                    <h4 class="feature-title">
+                        Secure Payments
+                    </h4>
+
+                    <p class="feature-text">
+                        Your booking and payment information is protected
+                        with secure modern technologies.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="col-md-4">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-purple">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+
+                    <h4 class="feature-title">
+                        Multiple Routes
+                    </h4>
+
+                    <p class="feature-text">
+                        Discover many bus routes across provinces with
+                        flexible departure times and seat selection.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+
+    <div class="container">
+
+        <div class="cta-box">
+
+            <h2 class="cta-title">
+                Ready to Start Your Journey?
+            </h2>
+
+            <p class="cta-text">
+                Experience the easiest way to book bus tickets online with
+                Bus Ticket Pro today.
+            </p>
+
+            <a href="/register"
+               class="btn btn-main">
+                <i class="bi bi-person-plus"></i>
+                Create Account
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        © 2026 Bus Ticket Pro. All rights reserved.
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

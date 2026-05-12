@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Lookup - Bus Ticket Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: #f4f7fb; min-height: 100vh; }
+        .navbar { background: linear-gradient(90deg, #2563eb, #7c3aed); box-shadow: 0 4px 15px rgba(0,0,0,0.08); padding: 14px 0; }
+        .navbar-brand { font-size: 1.4rem; font-weight: 700; }
+        .hero { background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 30px; padding: 50px; color: white; margin-top: 40px; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; width: 280px; height: 280px; background: rgba(255,255,255,0.08); border-radius: 50%; top: -100px; right: -80px; }
+        .hero h1 { font-size: 2.8rem; font-weight: 700; }
+        .hero p { margin-top: 15px; color: rgba(255,255,255,0.9); font-size: 1.05rem; }
+        .lookup-card { background: white; margin-top: -60px; position: relative; z-index: 10; border-radius: 28px; padding: 35px; box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+        .form-label { font-weight: 600; color: #334155; }
+        .input-group { border: 1px solid #dbeafe; border-radius: 14px; overflow: hidden; transition: 0.3s; }
+        .input-group:focus-within { border-color: #2563eb; box-shadow: 0 0 0 0.2rem rgba(37,99,235,.15); }
+        .input-group-text { border: none; background: white; color: #64748b; }
+        .form-control { border: none; padding: 14px; }
+        .form-control:focus { box-shadow: none; }
+        .lookup-btn { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; border-radius: 14px; padding: 14px; font-weight: 600; transition: 0.3s; }
+        .lookup-btn:hover { transform: translateY(-2px); }
+        .ticket-card { background: white; border-radius: 28px; padding: 35px; margin-top: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .ticket-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; }
+        .ticket-title { font-size: 1.6rem; font-weight: 700; color: #0f172a; }
+        .ticket-badge { padding: 10px 18px; border-radius: 12px; font-weight: 600; }
+        .status-confirmed { background: rgba(16,185,129,0.15); color: #059669; }
+        .status-pending { background: rgba(245,158,11,0.15); color: #d97706; }
+        .status-cancelled { background: rgba(239,68,68,0.15); color: #dc2626; }
+        .info-box { background: #f8fafc; border-radius: 18px; padding: 20px; height: 100%; }
+        .info-label { font-size: 0.9rem; color: #64748b; margin-bottom: 6px; }
+        .info-value { font-size: 1rem; font-weight: 600; color: #0f172a; }
+        .route-box { background: linear-gradient(135deg, #eff6ff, #eef2ff); border-radius: 18px; padding: 25px; margin-top: 25px; text-align: center; }
+        .route-text { font-size: 1.4rem; font-weight: 700; color: #2563eb; }
+        .seat-box { background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; border-radius: 20px; padding: 25px; text-align: center; margin-top: 25px; }
+        .seat-number { font-size: 3rem; font-weight: 700; }
+        .alert { border-radius: 14px; }
+        .empty-box { text-align: center; padding: 40px; color: #64748b; }
+        .empty-box i { font-size: 3rem; margin-bottom: 15px; }
+        .cancel-btn { background: linear-gradient(135deg, #ef4444, #dc2626); border: none; border-radius: 14px; padding: 12px 24px; font-weight: 600; color: white; transition: 0.3s; }
+        .cancel-btn:hover { transform: translateY(-2px); opacity: 0.9; color: white; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="${isAuthenticated} ? '/dashboard' : '/'">
+            <i class="bi bi-bus-front-fill"></i> RIKKEI VIVU
+        </a>
+    </div>
+</nav>
+
+<div class="container pb-5">
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1>Ticket Lookup</h1>
+                <p>Enter your ticket code and phone number to quickly view booking information.</p>
+            </div>
+            <div class="col-lg-5 text-center">
+                <i class="bi bi-ticket-perforated-fill" style="font-size: 7rem; opacity: 0.2;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lookup Form (POST) -->
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="lookup-card">
+
+                <!-- Result messages -->
+                <div th:if="${errorMessage}" class="alert alert-danger mb-3">
+                    <i class="bi bi-x-circle-fill me-2"></i><span th:text="${errorMessage}"></span>
+                </div>
+                <div th:if="${ticket}" class="alert alert-success mb-3">
+                    <i class="bi bi-check-circle-fill me-2"></i> Ticket found successfully!
+                </div>
+
+                <form method="POST" th:action="@{/tickets/lookup}">
+                    <!-- CSRF Token -->
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="mb-4">
+                        <label class="form-label">Ticket Code</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+                            <input type="text" name="ticketCode" class="form-control"
+                                   placeholder="Enter ticket code"
+                                   th:value="${ticketCode}" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input type="text" name="phone" class="form-control"
+                                   placeholder="Enter phone number"
+                                   th:value="${phone}" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 lookup-btn">
+                        <i class="bi bi-search"></i> Lookup Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Result (Thymeleaf server-side) -->
+    <div th:if="${ticket}" class="row justify-content-center mt-4">
+        <div class="col-lg-9">
+            <div class="ticket-card">
+                <div class="ticket-header">
+                    <div>
+                        <div class="ticket-title">Ticket Information</div>
+                        <div class="text-muted">Code: <span th:text="${ticket.ticketCode}"></span></div>
+                    </div>
+                    <div th:class="'ticket-badge status-' + ${ticket.status.name() == 'PAID' ? 'confirmed' : ticket.status.name().toLowerCase()}"
+                         th:text="${ticket.status.name() == 'PAID' ? 'CONFIRMED' : ticket.status.name()}">
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-label">Passenger</div>
+                            <div class="info-value" th:text="${ticket.passengerName}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-label">Phone Number</div>
+                            <div class="info-value" th:text="${ticket.passengerPhone}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-label">Departure Time</div>
+                            <div class="info-value" th:text="${#temporals.format(ticket.departureTime, 'dd/MM/yyyy HH:mm')}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-label">Ticket Price</div>
+                            <div class="info-value text-primary" th:text="${ticket.price + ' VND'}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-label">Bus</div>
+                            <div class="info-value" th:text="${ticket.busLicensePlate}"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-box">
+                            <div class="info-label">Driver</div>
+                            <div class="info-value" th:text="${ticket.driverName}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="route-box">
+                    <div class="text-muted mb-2">Route</div>
+                    <div class="route-text">
+                        <span th:text="${ticket.departureLocation}"></span>
+                        <i class="bi bi-arrow-right"></i>
+                        <span th:text="${ticket.arrivalLocation}"></span>
+                    </div>
+                </div>
+
+                <div class="seat-box">
+                    <div>Your Seat</div>
+                    <div class="seat-number" th:text="${ticket.seatNumber}"></div>
+                </div>
+
+                <!-- Cancel option for PENDING tickets -->
+                <div th:if="${ticket.status.name() == 'PENDING'}" class="mt-3 text-center">
+                    <form method="POST" th:action="@{/tickets/cancel}"
+                          onsubmit="return confirm('Are you sure you want to cancel this ticket?')">
+                        <!-- CSRF Token -->
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input type="hidden" name="ticketCode" th:value="${ticket.ticketCode}">
+                        <input type="hidden" name="phone" th:value="${ticket.passengerPhone}">
+                        <button type="submit" class="cancel-btn">
+                            <i class="bi bi-x-circle"></i> Cancel This Ticket
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- No result state (searched but not found) -->
+    <div th:if="${errorMessage}" class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="empty-box">
+                <i class="bi bi-search"></i>
+                <h5>No Ticket Found</h5>
+                <p>Please check your ticket code and phone number again.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

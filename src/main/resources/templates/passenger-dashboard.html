@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - RIKKEI VIVU</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: #f4f7fb; min-height: 100vh; }
+        .navbar { background: linear-gradient(90deg, #2563eb, #1d4ed8); padding: 14px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .navbar-brand { font-size: 1.5rem; font-weight: 700; color: white !important; }
+        .nav-link { color: rgba(255,255,255,0.9) !important; font-weight: 500; margin-left: 10px; transition: 0.3s; }
+        .nav-link:hover, .nav-link.active { color: #ffffff !important; transform: translateY(-1px); }
+        .hero { background: linear-gradient(135deg, #2563eb, #7c3aed); border-radius: 30px; padding: 50px; color: white; margin-top: 35px; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; width: 280px; height: 280px; background: rgba(255,255,255,0.08); border-radius: 50%; top: -100px; right: -80px; }
+        .hero h1 { font-weight: 700; font-size: 2.8rem; }
+        .hero p { color: rgba(255,255,255,0.9); margin-top: 15px; font-size: 1.05rem; }
+        .stat-card { background: white; border-radius: 24px; padding: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon { width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; margin-bottom: 15px; }
+        .icon-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .icon-green { background: linear-gradient(135deg, #10b981, #059669); }
+        .icon-orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .stat-value { font-size: 1.8rem; font-weight: 700; color: #0f172a; }
+        .stat-label { color: #64748b; font-size: 0.95rem; }
+        .action-card { background: white; border-radius: 24px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); transition: 0.3s; text-decoration: none; color: inherit; display: block; }
+        .action-card:hover { transform: translateY(-5px); color: inherit; }
+        .action-icon { width: 70px; height: 70px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: white; margin-bottom: 18px; }
+        .action-title { font-weight: 600; font-size: 1.15rem; color: #0f172a; margin-bottom: 8px; }
+        .action-desc { color: #64748b; font-size: 0.95rem; }
+        .section-card { background: white; border-radius: 24px; padding: 30px; margin-top: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .section-title { font-weight: 700; color: #0f172a; margin-bottom: 20px; font-size: 1.3rem; }
+        .ticket-row { padding: 16px 0; border-bottom: 1px solid #f1f5f9; }
+        .ticket-row:last-child { border-bottom: none; }
+        .badge-pending { background: rgba(245,158,11,0.15); color: #d97706; padding: 6px 14px; border-radius: 10px; font-weight: 600; }
+        .badge-paid { background: rgba(16,185,129,0.15); color: #059669; padding: 6px 14px; border-radius: 10px; font-weight: 600; }
+        .badge-cancelled { background: rgba(239,68,68,0.15); color: #dc2626; padding: 6px 14px; border-radius: 10px; font-weight: 600; }
+        .empty-box { text-align: center; padding: 40px; color: #64748b; }
+        .empty-box i { font-size: 3rem; margin-bottom: 15px; opacity: 0.4; }
+        .btn-view { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; border-radius: 12px; padding: 10px 22px; font-weight: 600; color: white; text-decoration: none; display: inline-block; }
+        .btn-view:hover { opacity: 0.95; color: white; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/"><i class="bi bi-bus-front-fill"></i> RIKKEI VIVU</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link active" href="/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                <a class="nav-link" href="/trips/search"><i class="bi bi-search"></i> Search Trips</a>
+                <a class="nav-link" href="/tickets/lookup"><i class="bi bi-ticket-perforated"></i> Ticket Lookup</a>
+                <a class="nav-link" href="/my-tickets"><i class="bi bi-ticket-perforated-fill"></i> My Tickets</a>
+                <a class="nav-link" href="/profile"><i class="bi bi-person-circle"></i> My Profile</a>
+                <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="hero">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1>Welcome back,
+                    <span th:text="${user.fullName != null ? user.fullName : user.username}">User</span>!
+                </h1>
+                <p>Manage your bookings, search new trips, and update your profile from your personal dashboard.</p>
+            </div>
+            <div class="col-lg-5 text-center">
+                <i class="bi bi-speedometer2" style="font-size: 7rem; opacity: 0.2;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-4 mt-2">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue"><i class="bi bi-ticket-perforated"></i></div>
+                <div class="stat-value" th:text="${totalTickets}">0</div>
+                <div class="stat-label">Total Tickets</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-green"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value" th:text="${confirmedTickets}">0</div>
+                <div class="stat-label">Confirmed</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon icon-orange"><i class="bi bi-hourglass-split"></i></div>
+                <div class="stat-value" th:text="${pendingTickets}">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mt-3">
+        <div class="col-md-6 col-lg-3">
+            <a href="/trips/search" class="action-card">
+                <div class="action-icon icon-blue"><i class="bi bi-search"></i></div>
+                <div class="action-title">Search Trips</div>
+                <div class="action-desc">Find and book available bus routes.</div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="/my-tickets" class="action-card">
+                <div class="action-icon icon-green"><i class="bi bi-ticket-perforated-fill"></i></div>
+                <div class="action-title">My Tickets</div>
+                <div class="action-desc">View all your bookings and status.</div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="/profile" class="action-card">
+                <div class="action-icon icon-orange"><i class="bi bi-person-circle"></i></div>
+                <div class="action-title">My Profile</div>
+                <div class="action-desc">Update your personal information.</div>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a href="/tickets/lookup" class="action-card">
+                <div class="action-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);"><i class="bi bi-upc-scan"></i></div>
+                <div class="action-title">Ticket Lookup</div>
+                <div class="action-desc">Check any booking by code and phone.</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Tickets (server-side rendered) -->
+    <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="section-title mb-0"><i class="bi bi-clock-history"></i> Recent Tickets</h4>
+            <a href="/my-tickets" class="btn-view">View All</a>
+        </div>
+
+        <div th:if="${recentTickets == null or recentTickets.isEmpty()}" class="empty-box">
+            <i class="bi bi-ticket-perforated"></i>
+            <h5>No tickets yet</h5>
+            <p>Your recent bookings will appear here.</p>
+        </div>
+
+        <div th:unless="${recentTickets == null or recentTickets.isEmpty()}">
+            <div th:each="ticket : ${recentTickets}"
+                 class="ticket-row d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="fw-bold text-dark" th:text="${ticket.ticketCode}"></div>
+                    <div class="text-muted small">
+                        <span th:text="${ticket.departureLocation}"></span> &rarr;
+                        <span th:text="${ticket.arrivalLocation}"></span>
+                        · Seat <span th:text="${ticket.seatNumber}"></span>
+                    </div>
+                </div>
+                <span th:class="'badge-' + ${ticket.status.name().toLowerCase()}"
+                      th:text="${ticket.status.name() == 'PAID' ? 'CONFIRMED' : ticket.status.name()}">
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
